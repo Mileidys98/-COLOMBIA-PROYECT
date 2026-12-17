@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Estadísticas | Casa del Valle</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+</head>
+<body>
+  <header>
+    <h1>Casa del Valle</h1>
+    <nav>
+      <a href="index.html">Inicio</a>
+      <a href="galeria.html">Galería y Vídeo</a>
+      <a href="estadisticas.html" class="activo">Estadísticas</a>
+      <a href="contacto.html">Contacto</a>
+    </nav>
+  </header>
+
+  <main class="contenedor">
+    <h2>Ocupación y datos del alojamiento</h2>
+    <p>Los datos de esta gráfica se cargan desde una hoja de Google Sheets publicada como CSV.</p>
+
+    <p id="estadoDatos" role="status" aria-live="polite"></p>
+    <div class="tarjeta" style="margin-top: 1.5rem;">
+      <canvas id="graficaOcupacion" height="120"></canvas>
+    </div>
+  </main>
+
+  <footer>
+    <p>&copy; 2026 Casa del Valle · Proyecto Web</p>
+  </footer>
+
+  <script>
+    const URL_CSV_GOOGLE_SHEETS = "https://docs.google.com/spreadsheets/d/e/2PACX-1vRC761MhC-27tE_cUOlhYf0LVwMYQBF3pnKA3klkG71I8HhfeEj4EO6FnsA7NaUWZ_DVLmV2n1XC9y2/pub?output=csv";
+
+    const etiquetasEjemplo = ["Ene", "Feb", "Mar", "Abr", "May", "Jun"];
+    const valoresEjemplo = [65, 70, 78, 82, 75, 88];
+
+    function parsearCSV(texto) {
+      const filas = [];
+      let fila = [];
+      let campo = "";
+      let entreComillas = false;
+      const contenido = texto.replace(/^\uFEFF/, "");
+
+      for (let i = 0; i < contenido.length; i += 1) {
+        const caracter = contenido[i];
+
+        if (entreComillas) {
+          if (caracter === '"' && contenido[i + 1] === '"') {
+            campo += '"';
+            i += 1;
+          } else if (caracter === '"') {
+            entreComillas = false;
+          } else {
+            campo += caracter;
+          }
+        } else if (caracter === '"' && campo === "") {
+          entreComillas = true;
+        } else if (caracter === ",") {
+          fila.push(campo);
+          campo = "";
+        } else if (caracter === "\n") {
+          fila.push(campo.replace(/\r$/, ""));
+          filas.push(fila);
+          fila = [];
+          campo = "";
+        } else {
+          campo += caracter;
+        }
+      }
+
+      if (entreComillas) {
+        throw new Error("El CSV contiene un campo entrecomillado incompleto.");
+      }
+
+      if (campo !== "" || fila.length > 0) {
+        fila.push(campo.replace(/\r$/, ""));
+        filas.push(fila);
+      }
+
+      return filas;
+    }
+
+    function dibujarGrafica(etiquetas, valores) {
+      const canvas = document.getElementById("graficaOcupacion");
+      new Chart(canvas, {
+        type: "bar",
+        data: {
+          labels: etiquetas,
+          datasets: [{
+            label: "Ocupación (%)",
+            data: valores,
+            backgroundColor: "#1b4332",
+            borderRadius: 6
+          }]
+        },
+        options: {
+          responsive: true,
+          scales: {
+            y: {
+              beginAtZero: true,
+              max: 100
+            }
+          }
+        }
+      });
+    }
+
+    async function cargarDatosDesdeSheet() {
+      const estado = document.getElementById("estadoDatos");
+      let etiquetas = etiquetasEjemplo;
+      let valores = valoresEjemplo;
+      let datosDeEjemplo = false;
+
+      try {
+        const respuesta = await fetch(URL_CSV_GOOGLE_SHEETS);
+        if (!respuesta.ok) {
+          throw new Error(`El CSV respondió con estado ${respuesta.status}.`);
+        }
+
+        const filas = parsearCSV(await respuesta.text()).slice(1);
+        const datos = filas
+          .filter(fila => fila.length >= 2 && fila[0].trim() !== "")
+          .map(fila => ({
+            etiqueta: fila[0].trim(),
+            valor: Number(fila[1].replace("%", "").trim().replace(",", "."))
+          }))
+          .filter(fila => Number.isFinite(fila.valor));
+
+        if (datos.length === 0) {
+          throw new Error("El CSV no contiene filas con etiquetas y valores numéricos.");
+        }
+
+        etiquetas = datos.map(fila => fila.etiqueta);
+        valores = datos.map(fila => fila.valor);
+      } catch (error) {
+        console.error("Error cargando el CSV de Google Sheets:", error);
+        datosDeEjemplo = true;
+        estado.textContent = "No se pudieron cargar los datos de Google Sheets; se muestran datos de ejemplo.";
+      }
+
+      if (typeof Chart === "undefined") {
+        console.error("Chart.js no está disponible.");
+        estado.textContent = "No se pudo cargar Chart.js. Comprueba tu conexión e inténtalo de nuevo.";
+        return;
+      }
+
+      dibujarGrafica(etiquetas, valores);
+      if (!datosDeEjemplo) {
+        estado.textContent = "";
+      }
+    }
+
+    cargarDatosDesdeSheet();
+  </script>
+</body>
+</html>

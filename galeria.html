@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Galería y Vídeo | Casa del Valle</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <header>
+    <h1>Casa del Valle</h1>
+    <nav>
+      <a href="index.html">Inicio</a>
+      <a href="galeria.html" class="activo">Galería y Vídeo</a>
+      <a href="estadisticas.html">Estadísticas</a>
+      <a href="contacto.html">Contacto</a>
+    </nav>
+  </header>
+
+  <main class="contenedor">
+    <h2>Galería de imágenes</h2>
+    <p>Un recorrido por las habitaciones y los espacios de Casa del Valle.</p>
+
+    <div class="tarjetas">
+      <div class="tarjeta">
+        <img src="assets/img/habitacion%20jpg.jpeg" alt="Habitación con vistas" style="width:100%; border-radius:6px; margin-bottom:0.8rem;">
+        <h3>Suite del Valle</h3>
+        <p>Vista panorámica y descanso en entorno natural.</p>
+      </div>
+      <div class="tarjeta">
+        <img src="assets/img/jardin%20jpg.jpeg" alt="Jardines y zonas exteriores" style="width:100%; border-radius:6px; margin-bottom:0.8rem;">
+        <h3>Jardines y senderos</h3>
+        <p>Zonas verdes para pasear y desconectar.</p>
+      </div>
+      <div class="tarjeta">
+        <img src="assets/img/terraza%20jpg.jpeg" alt="Terraza del alojamiento" style="width:100%; border-radius:6px; margin-bottom:0.8rem;">
+        <h3>Terraza de café</h3>
+        <p>Desayunos al aire libre con vistas a la montaña.</p>
+      </div>
+    </div>
+
+    <h2 style="margin-top: 3rem;">Vídeo de presentación</h2>
+    <div class="video-container">
+      <video controls playsinline preload="metadata" poster="assets/img/portada%20jpng.jpeg">
+        <source src="assets/video/casa-del-valle.mp4" type="video/mp4">
+        Tu navegador no puede reproducir este vídeo.
+      </video>
+    </div>
+  </main>
+
+  <footer>
+    <p>&copy; 2026 Casa del Valle · Proyecto Web</p>
+  </footer>
+</body>
+</html>
